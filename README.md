@@ -16,28 +16,25 @@ flowchart LR
         WIN["Win32 DbgHelp PAL<br/>MiniDumpWriteDump()"]
         DMP["User-Mode .dmp File<br/>std::span&lt;const uint8_t&gt;"]
     end
-
     subgraph Parser["Bounds-Checked MDMP Decoder"]
         HDR["MINIDUMP_HEADER<br/>Magic 0x504D444D + Directory RVAs"]
         EXC["ExceptionStream (6)<br/>Thread ID, Code, Fault RIP"]
         MOD["ModuleListStream (4)<br/>BaseOfImage, Size, UTF-16 DLL Name"]
         THR["ThreadListStream (3)<br/>Active Thread Contexts & TEBs"]
     end
-
     subgraph Triage["Automated Root-Cause Triage"]
         NT["NTSTATUS Classifier<br/>0xC0000005 / 0xC0000374 / 0xC0000409"]
         RVA["Module + RVA Resolver<br/>module.dll + 0xOffset"]
     end
-
     WIN --> DMP
     DMP --> HDR
     HDR --> EXC & MOD & THR
     EXC --> NT
     EXC & MOD --> RVA
-
     style Capture fill:#1e293b,stroke:#38bdf8,color:#f8fafc
     style Parser fill:#0f172a,stroke:#22c55e,color:#f8fafc
     style Triage fill:#1e293b,stroke:#f59e0b,color:#f8fafc
+```
 
 ---
 
@@ -61,10 +58,15 @@ Streams Parsed    : 12
 Loaded Modules    : 21 (ntdll.dll, kernel32.dll, KERNELBASE.dll, ucrtbase.dll, dbghelp.dll, ...)
 Active Threads    : 4
 Exception Stream  : None (Snapshot / Hang Dump)
-Build & Verification
-Bash
+```
+
+---
+
+## Build & Verification
+
+```bash
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ./build/minidump_triage
-```r
+```
