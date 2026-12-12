@@ -1,0 +1,5 @@
+build/
+*.dmp
+*.exe
+.vs/
+

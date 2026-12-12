@@ -1,0 +1,25 @@
+cmake_minimum_required(VERSION 3.20)
+project(Win32MinidumpTriageAnalyzer VERSION 1.0 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+include(FetchContent)
+FetchContent_Declare(googletest URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.zip DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
+
+add_library(minidump_triage_lib INTERFACE)
+target_include_directories(minidump_triage_lib INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+if(WIN32)
+    target_link_libraries(minidump_triage_lib INTERFACE dbghelp)
+endif()
+
+add_executable(minidump_triage src/main.cpp)
+target_link_libraries(minidump_triage PRIVATE minidump_triage_lib)
+
+enable_testing()
+add_executable(minidump_triage_tests tests/test_minidump_triage.cpp)
+target_link_libraries(minidump_triage_tests PRIVATE minidump_triage_lib GTest::gtest_main)
+include(GoogleTest)
+gtest_discover_tests(minidump_triage_tests)
